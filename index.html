@@ -404,10 +404,10 @@ function box(x,y,w,h,c){g.fillStyle=c;g.fillRect(x,y,w,h)}
 function circ(x,y,r,c){g.fillStyle=c;g.beginPath();g.arc(x,y,r,0,7);g.fill()}
 // অধ্যায়ের পটভূমি: দালানের গোড়া, মাটি, কিনার, নুড়ি
 const STG=[[.74,'#8d6c4c','#b99a70','#75573d'],[.75,'#735c43','#9c8361','#5d4a36'],[.74,'#3d3129','#665341','#2f2620'],[.8,'#3b403f','#69716f','#2d3131'],[.79,'#322624','#8a4a32','#241b1a'],[.82,'#8a6a48','#5f7d3a','#6b5138'],[.82,'#7d6a52','#6d7a55','#5d4a36'],[.82,'#8c6c47','#6b7a3a','#5d4a36'],[.82,'#4a3a2c','#6a5a40','#2f2620'],[.82,'#6e5238','#8a6a3a','#4a3626'],[.8,'#a5774a','#8a9a4a','#6b5138']];
-function render(){g.setTransform(Z,0,0,Z,0,0);box(0,0,W,H,'#4a2a44');
+function render(){g.setTransform(Z,0,0,Z,0,0);box(0,0,W,H,'#4a2a44');const bz=typeof AU!='undefined'&&state=='play'?AU.zoom():1;if(bz>1){g.translate(W/2,H*.47);g.scale(bz,bz);g.translate(-W/2,-H*.47)}
 const si=OW?10:AI&&state!='lobby'?8:M&&M.bg?M.bg:state=='map'||state=='brief'?Math.max(0,mi):mi>=0?mi:RUN.place(),[base,gc,edge,stone]=STG[si],bi=I['bg'+si];
 box(0,H*.6,W,H*.4,gc);const bh=430,bw=bh*bi.width/bi.height,by=Math.min(0,272-base*bh-(cam.y+60)*.1+Math.max(0,gy(P.x)-P.y)*.5);let ox=-cam.x*.2;for(let i=Math.floor(-ox/bw)-1;i*bw+ox<W;i++){g.save();g.translate(i*bw+ox+(i&1?bw:0),by);g.scale(i&1?-1:1,1);g.drawImage(bi,0,0,bw+.5,bh);g.restore()}
-ironBack();const inRoom=OW&&OW.room>=0;if(inRoom)owRoomBg();g.save();g.translate(W/2+rnd(-shake,shake),H*.47+rnd(-shake,shake));g.scale(1.25,1.25);g.translate(-cam.x,-cam.y);
+ironBack();const inRoom=OW&&OW.room>=0;if(inRoom)owRoomBg();if(typeof AU!='undefined'&&state=='play')AU.eq();g.save();g.translate(W/2+rnd(-shake,shake),H*.47+rnd(-shake,shake));g.scale(1.25,1.25);g.translate(-cam.x,-cam.y);
 if(!inRoom){box(cam.x-W,0,W*2,500,gc);{const sy=bi.height*.81,sh=bi.height-sy,gh=170,gw=bi.width*gh/sh;for(let i=Math.floor((cam.x-W)/gw);i*gw<cam.x+W;i++){g.save();g.translate(i*gw+(i&1?gw:0),0);g.scale(i&1?-1:1,1);g.drawImage(bi,0,sy,bi.width,sh,0,0,gw+.5,gh);g.restore()}}
 box(cam.x-W,0,W*2,34,gc);box(cam.x-W,0,W*2,6,edge);box(cam.x-W,34,W*2,3,'rgba(0,0,0,.3)');g.fillStyle='rgba(0,0,0,.4)';g.beginPath();g.ellipse(P.x,3,Math.max(10,28+P.y*.1),6,0,0,7);g.fill()}
 if(M&&M.h){g.beginPath();g.moveTo(cam.x-W,4);for(let x=cam.x-W;x<=cam.x+W;x+=20)g.lineTo(x,gy(x));g.lineTo(cam.x+W,4);g.fillStyle=gc;g.fill();g.lineWidth=5;g.strokeStyle=edge;g.stroke()}for(const p of PL)plat(p,si%5);SI=si%5;
@@ -421,6 +421,7 @@ if(P.hurt>0)g.globalAlpha=.6;if(state!='lobby'&&!(J&&J.in)){skin=SH.s&&!P.rig?'s
 for(const b of B){g.strokeStyle=b.mine?'#ffe27a':'#ff5a48';g.lineWidth=b.r?9:4;g.beginPath();g.moveTo(b.x,b.y);const n=Math.max(0,Math.min(.02,1.6-b.t-.016));g.lineTo(b.x-b.vx*n,b.y-b.vy*n);g.stroke()}
 for(const k of K)box(k.x-2,k.y-2,5,5,k.col);if(AI&&state!='lobby')simFront();if(OW)owFront();g.restore();if(!(M&&M.iron>=2)&&!inRoom)weather();ironFx();
 
+g.setTransform(Z,0,0,Z,0,0);
 if(state=='play'){{const bw=180+(P.max-100)*.6;box(14,14,bw,12,'#000a');box(14,14,bw*Math.max(0,P.hp)/P.max,12,'#e8413c');txt(Math.ceil(Math.max(0,P.hp))+'/'+P.max,14+bw+34,20,12)}box(14,30,1.8*(aT>0?aT/AU.max*100:aura),7,'#ffd257');box(14,41,120*Math.max(0,P.fuel),5,'#5ad1ff');box(14,49,120*shHp/100,5,shBroke?'#777':'#cfd8e0');
 txt(G[P.gun].n+'  '+(P.gun?P.ammo:'∞'),80,62,15);txt(label()+'   শিকার '+kills,W/2,20,16);
 const b=btn(),o=(k,t)=>{circ(b[k][0],b[k][1],b[k][2],'#0007');txt(t,b[k][0],b[k][1],k=='take'||k=='dash'?15:18)};o('dash','ড্যাশ');if(medShow()){const[X,Y]=MED();circ(X,Y,32,SH.mk&&P.hp<P.max*.4?'#1d7a3ddd':'#0007');box(X-4,Y-21,8,22,SH.mk?'#ff5a5a':'#777');box(X-11,Y-14,22,8,SH.mk?'#ff5a5a':'#777');txt(SH.mk+'/3',X,Y+15,13)}o('shield','ঢাল');if(shOn){g.lineWidth=3;g.strokeStyle='#8fd8ff';g.beginPath();g.arc(b.shield[0],b.shield[1],34,0,7);g.stroke()}o('full','⛶');o('mus','♫');if(near)o('take','তোলো');
@@ -1220,12 +1221,24 @@ requestAnimationFrame(pc)})();
 <script>
 const AU=(()=>{let v=0;try{v=+localStorage.getItem('ee_aura')||0}catch(e){}
 let an,data,mc,avg=0,beat=0,last=0;
-const o={max:7,name:()=>v?'দ্রুত ও বিস্ফোরক':'ধীর ও ভারী',flip(){v=1-v;try{localStorage.setItem('ee_aura',v)}catch(e){}},speed:()=>v?1.25:.5,
+let prev=0,gap=16;const pk=[],lv=[];
+const o={zoom:()=>1+beat*.03,
+eq(){if(!an||music.paused)return;const now=performance.now(),d=Math.min(100,now-prev);gap=gap*.95+d*.05;prev=now;
+const n=pq==0||gap>28?9:14,w=W/n,base=Math.min(H,H*.47-cam.y*1.25),px=W/2+(P.x-cam.x)*1.25,fall=Math.pow(.86,d/16.7);
+for(let i=0;i<n;i++){const k=1+Math.floor(Math.pow(i/n,1.5)*60),raw=(data[k]+data[k+1])/2;
+pk[i]=Math.max(raw,(pk[i]||0)*.995,60);
+const x=Math.pow(raw/pk[i],3);lv[i]=Math.max(x,(lv[i]||0)*fall);
+const l=lv[i],h=8+l*190,f=Math.min(1,(Math.abs((i+.5)*w-px)-70)/130);if(f<=0)continue;
+const hue=v?55-l*55:(190+l*150)|0;
+g.globalAlpha=f*(.3+l*.25);g.fillStyle='hsl('+hue+',100%,60%)';g.fillRect(i*w+4,base-h,w-8,h);
+g.globalAlpha=f*.9;g.fillRect(i*w+4,base-h,w-8,5)}
+g.globalAlpha=1},
+max:7,name:()=>v?'দ্রুত ও বিস্ফোরক':'ধীর ও ভারী',flip(){v=1-v;try{localStorage.setItem('ee_aura',v)}catch(e){}},speed:()=>v?1.25:.5,
 start(){o.max=v?8.75:3.5;shake=v?18:8;noise('lowpass',v?1800:500,50,.9,.8);return o.max}};
 // গানের বিট ধরা
 music.addEventListener('play',()=>{try{if(!mc){mc=new AudioContext();an=mc.createAnalyser();an.fftSize=256;mc.createMediaElementSource(music).connect(an);an.connect(mc.destination);data=new Uint8Array(an.frequencyBinCount)}mc.resume()}catch(e){}});
 function hear(){const now=performance.now();beat*=.88;if(!an||music.paused)return;an.getByteFrequencyData(data);const e=(data[1]+data[2]+data[3]+data[4])/1020;if(e>avg*1.18&&e>.25&&now-last>180){beat=1;last=now}avg=avg*.95+e*.05}
-const r0=render;render=function(){r0();hear();if(state!='play'||aT<=0)return;
+const r0=render;render=function(){hear();r0();if(state!='play'||aT<=0)return;
 const t=performance.now()/1000,px=W/2+(P.x-cam.x)*1.25,py=H*.47+(P.y-60-cam.y)*1.25,c=v?'255,120,30':'150,110,255';
 g.save();g.setTransform(Z,0,0,Z,0,0);
 const d=g.createRadialGradient(px,py,70,px,py,520);d.addColorStop(0,'rgba('+c+',0)');d.addColorStop(1,v?'rgba(120,30,0,'+(.3+beat*.25)+')':'rgba(5,0,20,.75)');g.fillStyle=d;g.fillRect(0,0,W,H);
