@@ -433,8 +433,12 @@ if(state=='play'){circ(W-124,28,20,'#0007');txt('❚❚',W-124,28,14)}else menu(
 function button(label,x,y,w,h,f,lock){box(x,y,w,h,lock?'#0008':'#7a1f2acc');g.lineWidth=2;g.strokeStyle=lock?'#666':'#ffd257';g.strokeRect(x,y,w,h);txt(label,x+w/2,y+h/2,19,lock?'#888':'#fff');if(!lock)btns.push({x,y,w,h,f})}
 function menu(){btns=[];const mid=W/2,two=(a,f,b,h)=>{button(a,mid-200,310,190,52,f);button(b,mid+10,310,190,52,h)},lobby=()=>go('lobby');
 if(state=='lobby'){const i=I.lb,k=Math.max(W/i.width,H/i.height),w=i.width*k,h=i.height*k;g.drawImage(i,(W-w)*.2,(H-h)*.3,w,h);const s=g.createLinearGradient(W*.45,0,W,0);s.addColorStop(0,'#1b102000');s.addColorStop(1,'#1b1020aa');box(0,0,W,H,s)}else box(0,0,W,H,'#1b1020dd');
-if(state=='lobby'){txt('ফিল বেস',W*.68,100,50,'#ffd257');const x=W*.68-120;
-button('দোকান • '+SH.c,14,16,150,44,()=>{PV={tab:0,s:null,g:null};go('shop')});button('✦ চাদর',14,68,150,44,()=>go('capes'));button('ছবি: '+['হালকা','মাঝারি','পরিষ্কার'][pq],14,120,150,44,()=>{pq=(pq+1)%3;try{localStorage.setItem('ee_q',pq)}catch(e){}size()});button('অরা: '+AU.name()+' (বদলান)',x,178,240,48,AU.flip);button('অরা মোড শুরু',x,240,240,60,()=>(AI=0,M=null,start(-1)));txt('A/D চলা, W লাফ, মাউস চেপে গুলি',W*.68,330,15);txt('Shift ড্যাশ, G বোমা, F ছুরি, Q মেডকিট, E ঢাল, P বিরতি',W*.68,354,13);
+if(state=='lobby'){const cx=W*.68,x=cx-120;txt('ফিল বেস',cx,42,44,'#ffd257');txt('আপনার গানের তালে অরা জাগিয়ে অনুভব করুন',cx,78,15);
+txt(music.src?'✓ ধাপ ১: গান বাছা হয়েছে':'ধাপ ১: নিজের একটা গান বাছুন',cx,108,16,music.src?'#8fe39a':'#fff');
+txt('ধাপ ২: অরার ধরন বাছুন (টিপলে বদলায়)',cx,190,16);
+txt('ধাপ ৩: শুরু করুন',cx,266,16);
+button('দোকান • '+SH.c,14,16,150,44,()=>{PV={tab:0,s:null,g:null};go('shop')});button('✦ চাদর',14,68,150,44,()=>go('capes'));button('ছবি: '+['হালকা','মাঝারি','পরিষ্কার'][pq],14,120,150,44,()=>{pq=(pq+1)%3;try{localStorage.setItem('ee_q',pq)}catch(e){}size()});button('অরা: '+AU.name(),x,204,240,44,AU.flip);button('▶ অনুভব শুরু',x,280,240,56,()=>(AI=0,M=null,start(-1)));
+txt('লড়াই করে অরা বার ভরুন। পূর্ণ হলেই অরা জাগে!',cx,358,14,'#5ad1ff');txt('A/D চলা, W লাফ, মাউস চেপে গুলি, Shift ড্যাশ, P বিরতি',cx,384,12,'#ccc');
 }
 else if(state=='team')teamShop();else if(state=='shop')shopDraw();else if(state=='capes')capeShop();
 else if(state=='win'&&AI){txt('ঘাঁটি দখল!',mid,90,40,'#ffd257');txt(V.alarmed?'ওরা টের পেয়েছিল':'কেউ টেরই পায়নি। নিখুঁত অভিযান!',mid,160,22);txt('চুপচাপ কাবু '+V.silent+'   আত্মসমর্পণ '+F.filter(e=>e.sur).length+'   পালিয়েছে '+F.filter(e=>e.gone).length,mid,205,17,'#ccc');two('লবি',lobby,'আবার খেলুন',startSim)}
@@ -1189,6 +1193,7 @@ q('mf').onclick=()=>q('mi').click();q('mt').onclick=toggle;q('mx').onclick=()=>l
 q('mi').onchange=e=>{if(e.target.files.length){L=[...e.target.files];load(0)}};
 music.onended=()=>load(n+1);music.onplay=()=>q('mt').textContent='⏸';music.onpause=()=>q('mt').textContent='▶';
 document.querySelectorAll('#mp button').forEach(b=>b.addEventListener('click',()=>b.blur()));
+(function place(){const m=q('mp').style,l=state=='lobby';m.left=l?'68%':'24%';m.transform=l?'translateX(-50%)':'';m.top=l?'29%':'';m.bottom=l?'auto':'6px';requestAnimationFrame(place)})();
 return{toggle,next:()=>load(n+1)}})();
 // পিসি নিয়ন্ত্রণ
 const KD=new Set();let mouse=null,used=false;
