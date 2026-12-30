@@ -898,7 +898,7 @@ const oNear3=owNear;owNear=function(){if(OW.room<0){const at=(x,y,l,f)=>Math.abs
 if(inCave()&&f.glimpse){const n=at(6800,0,'নগরী',()=>{const first=!f.city3;f.city3=1;go2(7720);if(first)read('নূপুরের পথে',['বুড়ো নূপুর দেখে চমকে উঠল: এটা রাজকন্যা মালবিকার!','পুরনো কথায় আছে, ভৈরবের ডেরা ছিল কালীদহের মিনার।','তিনটা রাজপ্রদীপ জ্বালালে সেই মিনারের দরজা খোলে।','কাঁটার খাদ পার হোন দড়ির সেতু দিয়ে।'])});if(n)return n}
 if(inCity()){const n=at(7620,0,'ফেরা',()=>go2(6800))||LAMPS.map(([x,y],i)=>!f['L'+i]&&at(x,y,'প্রদীপ জ্বালান',()=>{f['L'+i]=1;SH.c+=100;spark(x,y-30,'#ffd257',30);say('প্রদীপ '+lit()+'/৩');owSave()})).find(n=>n)
 ;if(n)return n}}return oNear3()};
-const oPlat=plat;plat=function(p,st){if(p[0]<7400)oPlat(p,st)};
+const oPlat=plat;plat=function(p,st){if(!OW||p[0]<7400)oPlat(p,st)};
 let rockX=0;
 const oUp3=owUpdate;owUpdate=function(dt){oUp3(dt);if(!inCity())return;bounds();
 for(const[x,w]of PITS)if(P.x>x+8&&P.x<x+w-8&&P.y>-12&&!P.dead){hitMe(1,12);P.x=(OW.px3||x)<x+w/2?x-20:x+w+20;P.y=0;P.vy=0}OW.px3=P.x;
