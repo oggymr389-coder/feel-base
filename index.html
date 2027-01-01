@@ -292,7 +292,8 @@ const cw=(W-40)/4,t=performance.now()/1000;CAPE.forEach((c,i)=>{const x=20+(i%4)
 const cx=x+cw/2+36,pts=Array.from({length:12},(_,j)=>[cx-j*6.5,y+22+j*j*.16+Math.sin(t*6-j*.75)*j*.8]);cape(pts,1,i);txt(c.n,x+cw/2,y+112,16);button(on?'পরা আছে ✓':own?'পরুন':c.p+' কয়েন',x+14,y+126,cw-28,36,()=>capeBuy(i))})}
 function draw(m,r,ghost){if(m.rig)r=m.rig;let step=0;const s=r.s*m.sc,run=Math.min(1,Math.abs(m.vx)/200),fwd=m.vx*m.face>=0?1:-1,p=m.ph,L=r.leg[0]+r.leg[1];let legs,lean=run*.3*fwd,bob=0;
 if(m.air){legs=[[-1,.35],[.25,1.1]];lean=m.vx*m.face/900}else if(run>.1){const u=((p*fwd/(2*PI))%1+1)%1;legs=[0,.5].map(o=>{const t=cyc(THIGH,u+o)*run,k=cyc(KNEE,u+o)*(.35+.65*run);return[t,t+k]});bob=-(1-Math.cos(4*PI*(u-.22)))*16*run;lean+=Math.sin(4*PI*u)*.035*run;step=1}else{const c=m.land*3;legs=[[-.25-c,.05+c],[.2-c,.3+c]];bob=Math.sin(performance.now()/400)*4}
-if(m.seat){legs=[[-1.5,0],[-1.4,.1]];lean=0;bob=0}else if(m.crouch&&!m.air&&!m.dead){const w=Math.sin(p*fwd*.8)*Math.min(1,run*2.5);legs=[[-1.1+w*.35,.55+Math.max(0,w)*.45],[-.55-w*.35,1.15+Math.max(0,-w)*.4]];lean=.42;bob=0;step=0}const drop=m.air?0:step&&!m.seat?L*(.97-.07*run):Math.max(...legs.map(l=>r.leg[0]*Math.cos(l[0])+r.leg[1]*Math.cos(l[1])));
+if(m.seat){legs=[[-1.5,0],[-1.4,.1]];lean=0;bob=0}else if(m.crouch&&!m.air&&!m.dead){const w=Math.sin(p*fwd*.8)*Math.min(1,run*2.5);legs=[[-1.1+w*.35,.55+Math.max(0,w)*.45],[-.55-w*.35,1.15+Math.max(0,-w)*.4]];lean=.42;bob=0;step=0}let drop=m.air?0:step&&!m.seat?L*(.97-.07*run):Math.max(...legs.map(l=>r.leg[0]*Math.cos(l[0])+r.leg[1]*Math.cos(l[1])));
+const gt=m.gait&&m.gait(r,L);if(gt){legs=gt.legs;lean=gt.lean;bob=0;drop=gt.h}
 g.save();g.translate(m.x,m.y);g.scale(s*m.face,s);if(m.dead){g.translate(0,-Math.max(0,1-m.dead*2)*L*.5-40);g.rotate(-Math.min(1.57,m.dead*5))}
 g.translate(0,m.dead||m.seat?0:-(m.air?L*.85:drop)+bob);m.ln=lean;m.off=-(m.air?L*.85:drop)+bob;if(ghost)g.globalAlpha=ghost;
 const c=Math.cos(lean),sn=Math.sin(lean),rot=(x,y)=>[x*c-y*sn,x*sn+y*c],sh=rot(...r.sh),gun=G[m.gun],gs=gun.s/r.s;
@@ -307,6 +308,7 @@ const sw=Math.sin(p*fwd)*.85*run,free=d=>m.air?(d>0?[.7+lean,.1+lean]:[-.8+lean,
 let b=one?[.35,.1]:ik(...sh,...at(gun.f),r.arm),f=one?[pa-PI/2,pa-PI/2]:ik(...sh,...at(gun.h),r.arm);
 if(k<1){const fb=free(-1),ff=free(1),grab=ik(...sh,px,py,r.arm);b=b.map((v,i)=>turn(fb[i],v,t));f=k<.4?ff.map((v,i)=>turn(v,grab[i],q1)):grab;if(t>.6)f=f.map((v,i)=>turn(v,one?pa-PI/2:ik(...sh,...at(gun.h),r.arm)[i],(t-.6)/.4))}
 if(m.grab){const to=(wx,wy)=>ik(...sh,(wx-m.x)/(s*m.face),(wy-m.y)/s-m.off,r.arm);f=to(...m.grab);b=to(m.grab[0]-m.face*3,m.grab[1]+22)}
+if(gt){b=gt.b;f=gt.f}
 const drawGun=()=>{if(m.seat||m.noGun)return;g.save();g.translate(px,py);g.rotate(pa);g.scale(gs,gs);g.drawImage(im,-gun.h[0],-gun.h[1]);g.restore()};
 if(m.armOnly){limb(r,r.ua,r.fa,...sh,...f,r.arm);g.restore();return}
 limb(r,r.ua,r.fa,...sh,...b,r.arm,1);limb(r,r.th,r.sn,-15,0,...legs[1],r.leg,1);
@@ -508,6 +510,7 @@ const hue=v?55-l*55:(190+l*150)|0;
 g.globalAlpha=f*(.3+l*.25);g.fillStyle='hsl('+hue+',100%,60%)';g.fillRect(i*w+4,base-h,w-8,h);
 g.globalAlpha=f*.9;g.fillRect(i*w+4,base-h,w-8,5)}
 g.globalAlpha=1},
+level(){if(!an||music.paused)return -1;an.getByteFrequencyData(data);let t=0;for(let i=1;i<48;i++)t+=data[i];return t/(47*255)},
 max:7,name:()=>v?'দ্রুত ও বিস্ফোরক':'ধীর ও ভারী',flip(){v=1-v;try{localStorage.setItem('ee_aura',v)}catch(e){}},speed:()=>v?1.25:.5,
 start(){o.max=v?8.75:3.5;shake=v?18:8;noise('lowpass',v?1800:500,50,.9,.8);return o.max}};
 // গানের বিট ধরা
@@ -554,4 +557,6 @@ if(goal!==null&&!alive()){const x=W-70+Math.sin(now/150)*9,y=H*.42;g.fillStyle='
 g.restore()};
 return{update,place:()=>pl}})();
 </script>
+<script src="nasheed.js"></script>
+
 </html>
