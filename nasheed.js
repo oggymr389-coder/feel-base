@@ -19,7 +19,7 @@ const d=music.duration,c=music.currentTime;if(d)want*=Math.min(1,.25+c/25,.15+(d
 else if(!music.src)want=.4+.3*Math.sin(t*.25);
 power+=(want-power)*Math.min(1,dt*.7)}
 function walk(dt,t){const k=(KD.has('KeyD')||KD.has('ArrowRight')?1:0)-(KD.has('KeyA')||KD.has('ArrowLeft')?1:0)||dir;
-P.vx+=(k*(36+power*12)-P.vx)*Math.min(1,dt*1.8);if(Math.abs(P.vx)<3)P.vx=0;if(k)P.face=k;P.x+=P.vx*dt;P.dist+=Math.abs(P.vx)*dt;P.ph+=Math.abs(P.vx)*dt*.052;
+P.vx+=(k*(36+power*12)-P.vx)*Math.min(1,dt*1.8);if(!k&&Math.abs(P.vx)<3)P.vx=0;if(k)P.face=k;P.x+=P.vx*dt;P.dist+=Math.abs(P.vx)*dt;P.ph+=Math.abs(P.vx)*dt*.052;
 const nx=P.x-P.face*5,ny=-75;if(scarf.length!=12)scarf=Array.from({length:12},()=>[nx,ny]);scarf[0]=[nx,ny];
 for(let i=1;i<12;i++){const q=scarf[i],p=scarf[i-1];q[0]+=(-P.face*(60+power*80)+Math.sin(t*3-i*.6)*18)*dt;q[1]+=(70-power*40+Math.sin(t*6-i*.8)*30*i/6)*dt;const x=q[0]-p[0],y=q[1]-p[1],d=Math.hypot(x,y)||1;q[0]=p[0]+x/d*7;q[1]=p[1]+y/d*7}
 cam.x+=(P.x+P.face*90-cam.x)*Math.min(1,dt*1.2);zoom+=(1.4-power*.45-zoom)*Math.min(1,dt*.6)}
